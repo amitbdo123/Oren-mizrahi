@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אורן מזרחי · מלמד בר מצווה · רמה 3, טירוף</title>
+<style>
+{{BASE_CSS}}
+/* ================= רמה 3 · טירוף: הגולש גולל ספר תורה בעצמו ================= */
+body { background: var(--velvet); color: #eef0f6; }
+#stage { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.no-webgl #stage { display: none; }
+.no-webgl body { background: var(--velvet) url("{{IMG_TALLIT}}") 30% 30% / cover fixed; }
+
+/* לואודר: ספר תורה נפתח, השם בכתב סת"ם */
+.loader { position: fixed; inset: 0; z-index: 900; background: var(--velvet); display: grid; place-items: center; animation: ldr-safety 0s 7s forwards; }
+.loader .sefer { position: relative; display: flex; align-items: center; height: 180px; }
+.loader .roll { width: 26px; height: 220px; border-radius: 13px; background: linear-gradient(90deg, #3b2a1d, #8a6140 45%, #3b2a1d); box-shadow: 0 12px 20px -10px #000; flex: none; }
+.loader .sheet { width: calc(var(--p, 0) * min(60vw, 420px)); height: 160px; overflow: hidden; background: linear-gradient(90deg, #e3d7bb, #f6efdd 10%, #f6efdd 90%, #e3d7bb); display: grid; place-items: center; }
+.loader .sheet b { font: 400 clamp(40px, 6vw, 64px)/1 var(--stam); color: #1d160f; white-space: nowrap; font-weight: 400; }
+html[data-loaded] .loader { opacity: 0; visibility: hidden; transition: opacity .7s var(--ease), visibility 0s .7s; }
+@keyframes ldr-safety { to { visibility: hidden; } }
+@media (scripting: none) { .loader { display: none; } }
+
+/* ההדר והסוגרים על הקטיפה */
+.mark { color: #fff; } .mark b { color: #fff; } .mark small { color: var(--silver); }
+.nav a { color: #e9ecf4; }
+.nav a::after { background: repeating-linear-gradient(90deg, var(--silver) 0 5px, transparent 5px 9px); }
+.skip-info { position: fixed; z-index: 55; left: var(--frame-out); top: calc(var(--frame-out) + 54px); font-size: 13px; color: var(--silver); text-decoration: none; border-bottom: 1px dashed currentColor; }
+.motion-btn { position: fixed; z-index: 60; left: var(--frame-out); bottom: var(--frame-out); min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid rgb(207 211 218 / .6); background: rgb(26 33 82 / .7); color: #fff; font: inherit; font-size: 14px; cursor: pointer; backdrop-filter: blur(6px); }
+.hint { position: fixed; z-index: 4; left: 50%; bottom: calc(var(--frame-out) + 10px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 22px; background: rgb(20 26 44 / .72); color: #fff; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.hint.on { opacity: 1; }
+.hint svg { width: 22px; height: 22px; }
+
+/* שכבת התוכן: טקסט אמיתי מעל הסצנה, תמיד על כרטיס אטום */
+main { position: relative; z-index: 2; }
+.sec { position: relative; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--frame-out) + 80px) var(--frame-in) var(--s2); pointer-events: none; }
+.sec > * { pointer-events: auto; }
+.sec.l { justify-content: flex-end; }   /* RTL: הכרטיס בצד שמאל, הסצנה מימין */
+.card { width: min(100%, 34rem); background-color: var(--wool); background-image: var(--weave); color: var(--ink); border-radius: 18px; padding: clamp(22px, 2.6vw, 40px); box-shadow: 0 40px 70px -40px #000; }
+.card h2 { font-size: clamp(36px, 4vw, 64px); line-height: 1.02; margin-bottom: 14px; }
+.card .sub { font: 400 clamp(26px, 2.6vw, 40px)/1.1 var(--hand); color: var(--tekhelet); margin-bottom: 16px; }
+.card p { margin-bottom: .9em; }
+.card .proof { padding: 14px 18px; border-radius: 12px; background: var(--tekhelet); color: #fff; outline: 1.5px dashed rgb(255 255 255 / .6); outline-offset: -6px; }
+
+/* הירו: מסך אחד, הטקסט ישר על הקטיפה */
+.hero { height: 100svh; min-height: 540px; }
+.hero .txt { max-width: 46rem; }
+.hero .over { font-size: clamp(19px, min(2vw, 3.4svh), 30px); color: #dfe4f2; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(60px, min(10.5vw, 20svh), 190px); line-height: .92; color: #fff; text-shadow: 0 4px 30px rgb(10 14 40 / .6); }
+.hero h1 span { display: block; color: #b8c7f2; }
+.hero .row { display: flex; align-items: center; gap: 18px; margin-top: clamp(16px, 3.6svh, 40px); flex-wrap: wrap; }
+.hero .row small { color: var(--silver); font-size: 14px; }
+.cta-wool { background: var(--wool); color: var(--tekhelet); }
+
+.about .oren { position: absolute; left: var(--frame-in); bottom: 0; height: min(84svh, 760px); pointer-events: none; }
+.about .oren img { height: 100%; width: auto; filter: drop-shadow(0 20px 24px rgb(0 0 0 / .45)); }
+.how { min-height: 320svh; align-items: flex-start; }
+.how .card { position: sticky; top: calc(var(--frame-out) + 90px); }
+.how ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.how li { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 12px 14px; border-radius: 12px; transition: background .3s, opacity .3s; opacity: .45; }
+.how li.on { background: #fff; opacity: 1; box-shadow: 0 10px 20px -16px rgb(20 30 60 / .6); }
+.how li .num { grid-row: span 2; font-size: 54px; line-height: 1; color: var(--tekhelet); }
+.how li h3 { font-size: 24px; }
+.how li p { margin: 0; color: var(--muted); font-size: 16px; }
+.how .mode { margin-top: 14px; font: 400 26px/1.2 var(--hand); color: var(--tekhelet); min-height: 1.2em; }
+.words .wrap { display: flex; gap: var(--s2); align-items: center; }
+.words .phone { flex: none; width: min(320px, 80vw); }
+.warm .pframe { width: min(30vw, 380px); transform: rotate(2.4deg); margin-inline-start: auto; }
+.warm .cap { font: 400 clamp(52px, 6.4vw, 112px)/1.02 var(--hand); color: #fff; max-width: 9ch; background: rgb(26 33 82 / .94); padding: .15em .4em .25em; border-radius: 18px; box-shadow: 0 30px 60px -30px #000; }
+.warm { gap: var(--s2); }
+.contact { flex-direction: column; justify-content: center; align-items: flex-start; text-align: start; }
+.contact h2 { font-size: clamp(54px, 7.4vw, 130px); line-height: .95; max-width: 12ch; color: #fff; margin-bottom: var(--s2); text-shadow: 0 4px 30px rgb(10 14 40 / .6); }
+.contact small { display: block; margin-top: 16px; color: var(--silver); }
+
+/* מידע בלי עולם: למי שממהר, לגוגל ולקוראי מסך */
+.info { position: relative; z-index: 2; background-color: var(--wool); background-image: var(--weave); color: var(--ink); padding: var(--s3) var(--frame-in) var(--s2); }
+.info h2 { font-size: clamp(32px, 3.6vw, 54px); margin-bottom: var(--s2); }
+.info .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.info h3 { font-size: 22px; margin-bottom: 6px; color: var(--tekhelet); }
+.info p { color: var(--muted); }
+.foot { position: relative; z-index: 2; background: var(--wool); }
+
+@media (max-width: 760px) {
+  .sec, .sec.l { justify-content: center; align-items: flex-end; padding: calc(var(--frame-out) + 70px) 16px 40px; }
+  .hero, .contact { justify-content: flex-start; align-items: stretch; padding-top: calc(var(--frame-out) + 96px); }
+  .hero h1 { font-size: min(19vw, 12svh); }
+  .about .oren { display: none; }
+  .how .card { top: auto; bottom: 16px; position: sticky; }
+  .how { align-items: flex-end; }
+  .how li { display: none; } .how li.on { display: grid; }
+  .sec { flex-direction: column; gap: 16px; }
+  .words { justify-content: flex-end; }
+  .words .phone { margin: 0 !important; width: min(300px, 78vw); }
+  .warm { flex-direction: column; align-items: center; justify-content: flex-end; }
+  .warm .pframe { width: 70vw; margin: 0; }
+  .info .cols { grid-template-columns: 1fr; }
+  .skip-info { top: auto; bottom: calc(var(--frame-out) + 64px); }
+  .hint { bottom: auto; top: calc(var(--frame-out) + 62px); }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+{{SYMBOLS}}
+<a class="skip" href="#info">דילוג למידע</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="loader" aria-hidden="true"><div class="sefer"><span class="roll"></span><span class="sheet"><b>אורן מזרחי</b></span><span class="roll"></span></div></div>
+
+<header class="hdr">
+  <a class="mark" href="#top"><b>אורן מזרחי</b><small>מלמד בר מצווה</small></a>
+  <nav aria-label="ניווט ראשי"><ul class="nav"><li><a href="#about">אודות</a></li><li><a href="#story">היום הגדול</a></li><li><a href="#how">איך זה עובד</a></li><li><a href="#words">המלצות</a></li><li><a href="#contact">יצירת קשר</a></li></ul></nav>
+  <a class="cta cta-wool" href="{{WA}}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{WAGLYPH}}"/></svg>בואו נדבר<span class="vh"> בוואטסאפ (נפתח בחלון חדש)</span></a>
+</header>
+<a class="skip-info" href="#info">דלגו למידע בלי האנימציה</a>
+<button class="motion-btn" type="button" aria-pressed="false">עצירת תנועה</button>
+<p class="hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4c0 4-2.5 6-6 6s-5-1.5-6.5-4L4 13.5a1.5 1.5 0 0 1 2.4-1.8L9 14"/></svg><span>גררו את ספר התורה כדי לגלול אותו</span></p>
+
+<main id="main">
+  <section class="sec hero" id="top" data-k="0" aria-labelledby="h1">
+    <div class="txt">
+      <p class="over">מעל 20 ילדים עלו לתורה בביטחון.</p>
+      <h1 id="h1">הבן שלכם<span>הבא.</span></h1>
+      <div class="row">
+        <a class="cta cta-wool" href="{{WA}}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{WAGLYPH}}"/></svg>מוזמנים לדבר איתי<span class="vh"> בוואטסאפ (נפתח בחלון חדש)</span></a>
+        <small>תוכנית מותאמת ליכולת של כל ילד.</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec about" id="about" data-k="1" aria-labelledby="about-t">
+    <div class="card">
+      <h2 id="about-t">אני אורן, מלמד בר מצווה בירושלים</h2>
+      <p class="sub">האח הגדול בדרך</p>
+      <p>אני בן 18, וזכיתי ללמד ילדים לקראת בר מצווה מגיל 15. הייחודיות בלימוד דווקא אצלי היא שאני קרוב אליהם בגיל, ולכן לידי הם מרגישים כמו ליד אח גדול: הם מרגישים בנוח לשאול, לטעות, ולנסות שוב.</p>
+      <p>אני נותן לילד את ההבנה שלטעות זה אנושי, תוך מיקוד על המילים בהן הוא מתקשה עד שהוא מצליח לפצח את הקריאה ולשלוט בה. בנוסף, האימון נעשה מול ספר תורה אמיתי ולפעמים מול קהל שמקשיב, כך שביום הגדול זה כבר לא מרגיש חדש - וכל אלו מקנים לילד תחושת בטחון גדולה כך שהוא קורא בתורה בשיא הבטחון!!</p>
+      <p>אני מלמד את הילדים בירושלים. אפשר להגיע אליי, ואני יכול גם להגיע אליכם הביתה!!</p>
+      <p class="proof">המשפחה שבתמונות סמכה עליי פעמיים: הכנתי לבר מצווה שני אחים, בהפרש של שנה.</p>
+    </div>
+    <figure class="oren"><img src="{{IMG_OREN}}" width="597" height="1100" alt="אורן מזרחי בחליפה בהירה פתוחה, מחייך"></figure>
+  </section>
+
+  <section class="sec story l" id="story" data-k="2" aria-labelledby="story-t">
+    <div class="card">
+      <h2 id="story-t">היום הגדול</h2>
+      <p style="font-size: 1.25em; line-height: 1.5">דמיינו את הבן שלכם ביום הגדול: עומד מול כולם, קורא בתורה רגוע ומחייך, בלי פחד שיטעה, ואתם מסתכלים עליו בגאווה.</p>
+      <p>אני אהיה האח הגדול של הבן שלכם לאורך כל הדרך: אבנה לו תוכנית אישית לפי היכולת שלו, ואאמן אותו, ולפעמים מול ספר תורה או מול קהל, עם חזרות ומילים שמחזקות. ככה גם אתם תגיעו לשם בלב שקט, כי תדעו שהוא מוכן.</p>
+    </div>
+  </section>
+
+  <section class="sec how" id="how" data-k="3" aria-labelledby="how-t">
+    <div class="card">
+      <h2 id="how-t">איך זה עובד?</h2>
+      <ol>
+        <li data-s="0"><span class="num" aria-hidden="true">1</span><h3>היכרות ומפה</h3><p>נכיר, אסביר מה הם טעמי המקרא ולמה הם חשובים, ונבנה יחד תוכנית לימוד עד היעד.</p></li>
+        <li data-s="1"><span class="num" aria-hidden="true">2</span><h3>תרגול וחיזוק</h3><p>הרבה חזרות, ומילים מעודדות לאורך כל הדרך, כדי שהוא ידע שהכול בסדר.</p></li>
+        <li data-s="2"><span class="num" aria-hidden="true">3</span><h3>היעד</h3><p>קריאה בתורה בשליטה של קורא מקצועי, אחרי אימון מול ספר תורה, ולפעמים מול קהל.</p></li>
+      </ol>
+      <p class="mode" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="sec words l" id="words" data-k="4" aria-labelledby="words-t">
+    <div class="card wrap">
+      <div>
+        <h2 id="words-t">מה ההורים כותבים לי</h2>
+        <p class="sub">מצרף לכם המלצות מהורים יקרים שזכיתי ללמד את הילדים שלהם לעלייה לתורה!! אין זכות גדולה מזו!!</p>
+        <p style="font-size: 13px; color: var(--muted)">השמות שונו לשמירה על פרטיות.</p>
+      </div>
+    </div>
+    <div class="phone" style="margin-inline-start: var(--s2)"><div class="screen">
+      <div class="chead"><img src="{{IMG_AVATAR}}" alt=""><p><span class="t">הודעות מההורים</span><br><span class="s">אורן מזרחי</span></p></div>
+      <div class="msgs">
+        <figure class="bub"><b>מיכל</b><blockquote><p>אומרים שמורה טוב מלמד חומר, אבל מורה מיוחד מלמד גם דרך, מעניק ביטחון ומשאיר חותם בלב.</p></blockquote></figure>
+        <figure class="bub"><b>שירה</b><blockquote><p>יש מורים שמלמדים, ויש מורים שמשאירים חותם בלב, ואתה בהחלט אחד מהם!</p></blockquote></figure>
+        <figure class="bub"><b>רונית</b><blockquote><p>בזכות כל זה זכינו לראות אותו קורא בתורה מתוך קדושה, התרגשות וגאווה.</p></blockquote></figure>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="sec warm" id="warm" data-k="5" aria-labelledby="warm-t">
+    <p class="cap" id="warm-t">יחס חם של אח גדול לכל תלמיד!</p>
+    <figure class="pframe"><svg class="jewels" viewBox="0 0 320 40" aria-hidden="true"><use href="#atarah"/></svg><img src="{{IMG_TALLIT}}" width="1000" height="1250" loading="lazy" alt="אורן מזרחי עומד ליד ילד עטוף בטלית ומניח תפילין, מול ארון הקודש"></figure>
+  </section>
+
+  <section class="sec contact" id="contact" data-k="6" aria-labelledby="contact-t">
+    <h2 id="contact-t">בואו נתכנן יחד את הדרך של הילד להצלחה!</h2>
+    <a class="cta cta-wool" href="{{WA}}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{WAGLYPH}}"/></svg>לחצו כאן לפרטים נוספים<span class="vh"> בוואטסאפ (נפתח בחלון חדש)</span></a>
+    <small>תוכנית מותאמת ליכולת של כל ילד.</small>
+  </section>
+</main>
+
+<section class="info" id="info" aria-labelledby="info-t" tabindex="-1">
+  <h2 id="info-t">כל המידע, בקצרה</h2>
+  <div class="cols">
+    <div><h3>מי אני</h3><p>אורן מזרחי, בן 18, מלמד בר מצווה בירושלים מגיל 15. אפשר להגיע אליי, ואני יכול גם להגיע אליכם הביתה.</p></div>
+    <div><h3>איך זה עובד</h3><p>היכרות ומפה, תרגול וחיזוק, ואז היעד: קריאה בתורה בשליטה של קורא מקצועי, אחרי אימון מול ספר תורה, ולפעמים מול קהל.</p></div>
+    <div><h3>יצירת קשר</h3><p><a href="{{WA}}" target="_blank" rel="noopener noreferrer">לחצו כאן לפרטים נוספים בוואטסאפ</a>. תוכנית מותאמת ליכולת של כל ילד.</p></div>
+  </div>
+</section>
+<footer class="foot">
+  <span>אורן מזרחי · מלמד בר מצווה · ירושלים</span>
+  <span class="credit">פותח, עוצב ונבנה באהבה על ידי ראובן עמית בן דוד. 2026. <a href="{{CREDIT}}" target="_blank" rel="noopener noreferrer"><img src="{{IMG_LOGO}}" alt="ראובן עמית"><span class="vh"> (נפתח בחלון חדש)</span></a></span>
+</footer>
+<a class="wa" href="{{WA}}" target="_blank" rel="noopener noreferrer" aria-label="שיחה עם אורן בוואטסאפ (נפתח בחלון חדש)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="{{WAGLYPH}}"/></svg></a>
+
+<script>{{LIB_THREE}}</script>
+<script>
+(function () {
+  var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, still = reduce;
+  var mobile = matchMedia('(max-width: 760px)').matches;
+  var sheet = document.querySelector('.loader .sheet'), t0 = performance.now(), loaded = false;
+  (function tick(now) { if (loaded) return; sheet.style.setProperty('--p', (1 - Math.exp(-Math.max(0, now - t0) / 1000 * 1.8)).toFixed(3)); requestAnimationFrame(tick); })(t0);
+  function finish() { if (loaded) return; loaded = true; sheet.style.setProperty('--p', 1); setTimeout(function () { root.setAttribute('data-loaded', ''); }, 250); }
+  setTimeout(finish, 3500);
+
+  var btn = document.querySelector('.motion-btn');
+  btn.addEventListener('click', function () { still = !still; btn.setAttribute('aria-pressed', still); btn.textContent = still ? 'הפעלת תנועה' : 'עצירת תנועה'; });
+  if (still) { btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'הפעלת תנועה'; }
+
+  var canvas = document.getElementById('stage'), renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+  if (!renderer) { root.classList.add('no-webgl'); finish(); return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a2152); scene.fog = new THREE.Fog(0x1a2152, 9, 22);
+  var camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, 1, .1, 60);
+
+  // אור של בית כנסת: חם מלמעלה, קר מהחלון
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1a2152, .75));
+  var key = new THREE.DirectionalLight(0xfff1dc, 1.25); key.position.set(-3, 5, 6); scene.add(key);
+  var rim = new THREE.DirectionalLight(0x9fb4ef, .7); rim.position.set(4, 2, -4); scene.add(rim);
+
+  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function tex(c) { var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
+
+  // ---------- הטלית: בד צמר עם פסי תכלת ושחור ועטרה, מתנופף ומגיב לסמן ----------
+  function tallitTexture() {
+    var c = cv(1024, 1024), g = c.getContext('2d');
+    g.fillStyle = '#f1f2ee'; g.fillRect(0, 0, 1024, 1024);
+    for (var y = 0; y < 1024; y += 3) { g.fillStyle = 'rgba(20,30,50,' + (y % 6 ? .03 : .06) + ')'; g.fillRect(0, y, 1024, 1); }
+    for (var x = 0; x < 1024; x += 3) { g.fillStyle = 'rgba(20,30,50,.025)'; g.fillRect(x, 0, 1, 1024); }
+    function bands(x0, dir) {
+      [[0, 120, '#22418f'], [150, 28, '#22418f'], [196, 14, '#141a2c'], [228, 28, '#22418f']].forEach(function (b) { g.fillStyle = b[2]; g.fillRect(dir > 0 ? x0 + b[0] : x0 - b[0] - b[1], 0, b[1], 1024); });
+    }
+    bands(40, 1); bands(984, -1);
+    g.fillStyle = '#1b2230'; g.fillRect(330, 0, 364, 120);
+    g.strokeStyle = '#cfd3da'; g.lineWidth = 4; g.beginPath();
+    for (var i = 0; i <= 26; i++) { var xx = 330 + i * 14; g.lineTo(xx, i % 2 ? 100 : 116); } g.stroke();
+    g.beginPath(); for (i = 0; i <= 26; i++) { g.lineTo(330 + i * 14, i % 2 ? 20 : 4); } g.stroke();
+    for (i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#cfd3da' : '#3a5cb8'; g.beginPath(); g.arc(360 + i * 38, 60, i % 2 ? 9 : 12, 0, 7); g.fill(); }
+    var t = tex(c); return t;
+  }
+  var SEG = mobile ? [40, 26] : [80, 50];
+  var clothGeo = new THREE.PlaneGeometry(16, 9.5, SEG[0], SEG[1]);
+  var clothBase = clothGeo.attributes.position.array.slice();
+  var cloth = new THREE.Mesh(clothGeo, new THREE.MeshStandardMaterial({ map: tallitTexture(), roughness: .92, metalness: 0, side: THREE.DoubleSide }));
+  cloth.position.set(0, .6, -4.2); scene.add(cloth);
+  var ripples = [];
+
+  // ---------- ספר התורה: עצי חיים, יריעה בין שני גלילים, פסוק בכתב סת"ם ----------
+  var wood = new THREE.MeshStandardMaterial({ color: 0x6b4528, roughness: .55, metalness: .05 });
+  var silver = new THREE.MeshStandardMaterial({ color: 0xd9dde4, roughness: .25, metalness: .95 });
+  var prof = [[0, -1.9], [.07, -1.9], [.08, -1.7], [.06, -1.5], [.06, -1.32], [.42, -1.3], [.44, -1.24], [.1, -1.2], [.1, 1.2], [.44, 1.24], [.42, 1.3], [.06, 1.32], [.06, 1.6], [.09, 1.72], [.05, 1.95], [0, 1.98]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  var etzGeo = new THREE.LatheGeometry(prof, 40);
+  var parchColor = 0xf4ecd8;
+  var parchMat = new THREE.MeshStandardMaterial({ color: parchColor, roughness: .9 });
+  function makeRoller() {
+    var g = new THREE.Group(); g.add(new THREE.Mesh(etzGeo, wood));
+    var wound = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 2.36, 48, 1, true), parchMat); g.add(wound); g.userData.wound = wound;
+    var crown = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 10, 24), silver); crown.rotation.x = Math.PI / 2; crown.position.y = 1.8; g.add(crown);
+    return g;
+  }
+  var sefer = new THREE.Group(); scene.add(sefer);
+  var rollR = makeRoller(), rollL = makeRoller(); sefer.add(rollR, rollL);
+
+  // היריעה: שלושה מצבים של הפסוק (ניקוד וטעמים → ניקוד → כתב ספר תורה)
+  var VERSES = ['וְאָֽהַבְתָּ֥ לְרֵעֲךָ֖ כָּמ֑וֹךָ', 'וְאָהַבְתָּ לְרֵעֲךָ כָּמוֹךָ', 'ואהבת לרעך כמוך'];
+  var MODES = ['בתיקון: עם ניקוד וטעמים', 'באמצע הדרך: בלי טעמים', 'בספר התורה: בלי ניקוד ובלי טעמים'];
+  var SHEET_W = 4.8, SHEET_H = 2.3;
+  function parchTexture(stage) {
+    var c = cv(2400, 1150), g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 2400, 0); gr.addColorStop(0, '#e6dabd'); gr.addColorStop(.06, '#f6efdd'); gr.addColorStop(.94, '#f6efdd'); gr.addColorStop(1, '#e6dabd');
+    g.fillStyle = gr; g.fillRect(0, 0, 2400, 1150);
+    for (var i = 0; i < 2600; i++) { g.fillStyle = 'rgba(120,90,50,' + (Math.random() * .05) + ')'; g.fillRect(Math.random() * 2400, Math.random() * 1150, 2 + Math.random() * 6, 1 + Math.random() * 3); }
+    // עמודות משני הצדדים: שורות דהויות כמו כתב בעמודה, הפסוק במרכז
+    g.fillStyle = 'rgba(29,22,15,.16)';
+    [[120, 600], [1680, 600]].forEach(function (col) { for (var r = 0; r < 18; r++) { var y = 110 + r * 52, x = col[0]; while (x < col[0] + col[1]) { var w = 30 + Math.random() * 90; if (x + w > col[0] + col[1]) break; g.fillRect(x, y, w, 14); x += w + 18; } } });
+    g.strokeStyle = 'rgba(120,90,50,.25)'; g.lineWidth = 3; [760, 1640].forEach(function (x) { g.beginPath(); g.moveTo(x, 80); g.lineTo(x, 1070); g.stroke(); });
+    g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1d160f';
+    g.font = '150px Stam'; var w = g.measureText(VERSES[stage]).width; if (w > 840) g.font = Math.floor(150 * 840 / w) + 'px Stam';
+    g.fillText(VERSES[stage], 1200, 560);
+    return tex(c);
+  }
+  var parchTex = [], sheetGeo = new THREE.PlaneGeometry(SHEET_W, SHEET_H, 60, 1);
+  var sheetBase = sheetGeo.attributes.position.array.slice();
+  var sheetMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, side: THREE.DoubleSide });
+  var sheetMesh = new THREE.Mesh(sheetGeo, sheetMat); sefer.add(sheetMesh);
+
+  // היד: מצביע כסף שעוקב אחרי הסמן על היריעה
+  var yad = new THREE.Group();
+  var yadProf = [[0, 0], [.035, .02], [.03, .3], [.022, 1.1], [.05, 1.16], [.05, 1.3], [.03, 1.34], [.035, 1.6], [0, 1.66]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  var yadShaft = new THREE.Mesh(new THREE.LatheGeometry(yadProf, 20), silver); yad.add(yadShaft);
+  var finger = new THREE.Mesh(new THREE.ConeGeometry(.03, .14, 12), silver); finger.rotation.z = Math.PI; finger.position.y = -.06; yad.add(finger);
+  yad.rotation.z = .55; yad.rotation.x = -.35; scene.add(yad); yad.visible = false;
+
+  // ---------- מסלול המצלמה לפי האזורים ----------
+  // [cam x,y,z, look x,y,z, open 0..1, sefer rotY, cloth z]
+  var D = [
+    [2.4, .25, 8.2, 2.4, 0, 0, .12, .35, -10],
+    [1.8, 1.6, 6.2, 1.2, 1.2, -4, .12, .5, -3.4],
+    [-2.1, .1, 5.8, -1.5, 0, 0, .55, .25, -4.6],
+    [1.9, 0, 5.6, 1.9, 0, 0, 1, 0, -5],
+    [-1.8, .6, 6.8, -1.8, .1, 0, .7, -.45, -4.6],
+    [0, 1.4, 6.4, 0, .9, -4, .3, -.5, -3.2],
+    [2.8, .4, 9.5, 2.8, .2, 0, 0, .3, -10]
+  ];
+  if (mobile) D = D.map(function (k, i) { var low = (i === 0 || i === 6), z = i === 3 ? 2.05 : low ? 1.7 : 1.6; /* בהירו ובסוף: הספר מתחת לטקסט */ return [k[0] * .1, low ? 1.2 : k[1] - .2, k[2] * z, k[3] * .1, low ? 2.6 : k[4] - (i === 3 ? 1.5 : 1.2), k[5], k[6], k[7], k[8]]; });
+  var secs = [].slice.call(document.querySelectorAll('.sec[data-k]'));
+  var cur = D[0].slice(), target = D[0].slice(), howStage = 0, howP = 0, rollAngle = 0, dragV = 0;
+  var lis = document.querySelectorAll('.how li'), modeEl = document.querySelector('.how .mode'), hint = document.querySelector('.hint');
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  function measure() {
+    var mid = scrollY + innerHeight * .5, centers = secs.map(function (s) { var r = s.getBoundingClientRect(); return { c: r.top + scrollY + r.height / 2, top: r.top + scrollY, h: r.height }; });
+    var i = 0; while (i < centers.length - 1 && mid > centers[i + 1].c) i++;
+    var j = Math.min(i + 1, centers.length - 1), t = j === i ? 0 : Math.min(1, Math.max(0, (mid - centers[i].c) / (centers[j].c - centers[i].c)));
+    var how = centers[3]; howP = Math.min(1, Math.max(0, (scrollY - how.top + innerHeight * .3) / (how.h - innerHeight * .6)));
+    if (i === 3) t = smooth(Math.max(0, (t - .55) / .45)); else t = smooth(t);
+    for (var k = 0; k < 9; k++) target[k] = D[i][k] + (D[j][k] - D[i][k]) * t;
+    var inHow = mid > how.top && mid < how.top + how.h;
+    var s = Math.min(2, Math.floor(howP * 3));
+    if (s !== howStage || !modeEl.textContent) { howStage = s; sheetMat.map = parchTex[s]; sheetMat.needsUpdate = true; modeEl.textContent = MODES[s]; lis.forEach(function (li, n) { li.classList.toggle('on', n === s); }); }
+    hint.classList.toggle('on', inHow && !still);
+    yad.visible = inHow;
+  }
+
+  // ---------- פעולות הגולש ----------
+  var ray = new THREE.Raycaster(), ptr = new THREE.Vector2(9, 9), pointerOn = false, dragging = false, lastX = 0;
+  canvas.addEventListener('pointermove', function (e) { ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true;
+    if (dragging) { dragV = (e.clientX - lastX) * .012; lastX = e.clientX; } });
+  addEventListener('pointermove', function (e) { if (e.target !== canvas) { ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true; } }, { passive: true });
+  canvas.addEventListener('pointerdown', function (e) { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerup', function () { dragging = false; });
+  // מקלדת: חיצים מגלגלים את הספר
+  addEventListener('keydown', function (e) { if (e.target.closest && e.target.closest('a,button,input')) return; if (e.key === 'ArrowLeft') dragV = -.12; if (e.key === 'ArrowRight') dragV = .12; });
+
+  function resize() { var w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); measure(); }
+  addEventListener('resize', resize); addEventListener('scroll', measure, { passive: true });
+
+  var clock = new THREE.Clock(), time = 0, look = new THREE.Vector3(), hitP = new THREE.Vector3();
+  function frame() {
+    var dt = Math.min(.05, clock.getDelta()); if (!still) time += dt;
+    var ease = still ? 1 : 1 - Math.pow(.0015, dt);
+    for (var k = 0; k < 9; k++) cur[k] += (target[k] - cur[k]) * ease;
+
+    // טלית: גלים רכים + אדוות מהסמן
+    ray.setFromCamera(ptr, camera);
+    if (pointerOn && !still) { var hit = ray.intersectObject(cloth)[0]; if (hit && (!ripples.length || time - ripples[ripples.length - 1].t > .12)) { var lp = cloth.worldToLocal(hit.point.clone()); ripples.push({ x: lp.x, y: lp.y, t: time }); if (ripples.length > 8) ripples.shift(); } }
+    var pa = clothGeo.attributes.position.array;
+    for (var v = 0; v < pa.length; v += 3) {
+      var x = clothBase[v], y = clothBase[v + 1], z = Math.sin(x * .55 + time * .9) * .22 + Math.sin(y * .8 + x * .3 + time * .6) * .14 + (y - 4.75) * (y - 4.75) * -.012;
+      for (var r = 0; r < ripples.length; r++) { var R = ripples[r], age = time - R.t, d = Math.hypot(x - R.x, y - R.y); z += Math.sin(d * 3 - age * 6) * .18 * Math.exp(-age * 1.4) * Math.exp(-Math.abs(d - age * 2) * .9); }
+      pa[v + 2] = z;
+    }
+    clothGeo.attributes.position.needsUpdate = true; clothGeo.computeVertexNormals();
+    cloth.position.z = cur[8];
+
+    // ספר התורה: מרחק הגלילים לפי הפתיחה, גלגול בגרירה
+    var open = cur[6], half = .32 + open * (SHEET_W / 2 - .1);
+    rollR.position.x = half; rollL.position.x = -half;
+    var wR = .2 + (1 - open) * .06; rollR.userData.wound.scale.set(wR, 1, wR); rollL.userData.wound.scale.set(wR, 1, wR);
+    dragV *= Math.pow(.04, dt); if (!still) rollAngle += dragV;
+    rollR.rotation.y = rollAngle; rollL.rotation.y = rollAngle;
+    sheetMesh.scale.x = Math.max(.02, (half * 2) / SHEET_W);
+    if (sheetMat.map) { sheetMat.map.repeat.x = sheetMesh.scale.x; sheetMat.map.offset.x = (1 - sheetMesh.scale.x) / 2 - (rollAngle * .03 % 1); }
+    var sp = sheetGeo.attributes.position.array;
+    for (var q = 0; q < sp.length; q += 3) { var u = sheetBase[q] / (SHEET_W / 2); sp[q + 2] = (1 - u * u) * .18 * open + Math.sin(u * 8 + time * 1.2) * .006; }
+    sheetGeo.attributes.position.needsUpdate = true;
+    sefer.rotation.y = cur[7] + (still ? 0 : Math.sin(time * .4) * .04);
+    sefer.position.y = still ? 0 : Math.sin(time * .7) * .04;
+
+    // היד עוקבת אחרי הסמן על היריעה (ובטלפון זזה עם הגלילה)
+    if (yad.visible) {
+      var sh = ray.intersectObject(sheetMesh)[0];
+      if (sh && !mobile) hitP.copy(sh.point); else hitP.set(.9 - howP * 1.8, -.15, .3);
+      yad.position.lerp(hitP.clone().add(new THREE.Vector3(.05, .02, .25)), still ? 1 : .18);
+    }
+
+    camera.position.set(cur[0], cur[1], cur[2]); look.set(cur[3], cur[4], cur[5]); camera.lookAt(look);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  (document.fonts && document.fonts.load ? document.fonts.load('150px Stam') : Promise.resolve()).then(function () {
+    parchTex = [0, 1, 2].map(parchTexture); sheetMat.map = parchTex[0]; sheetMat.needsUpdate = true;
+    resize(); frame(); setTimeout(finish, reduce ? 0 : 900);
+  });
+})();
+</script>
+</body>
+</html>
